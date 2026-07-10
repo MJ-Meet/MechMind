@@ -1,0 +1,41 @@
+{
+  "name": "MechMind: Industrial Reliability Copilot",
+  "description": "An AI-powered predictive maintenance dashboard utilizing Python FastAPI, vanilla JS, and IBM watsonx Orchestrate.",
+  "repository": "https://github.com/your-username/mechmind",
+  "logo": "https://raw.githubusercontent.com/your-username/mechmind/main/static/logo.png",
+  "keywords": [
+    "python",
+    "fastapi",
+    "ibm-watsonx",
+    "orchestrate",
+    "ai",
+    "predictive-maintenance",
+    "industry-4-0"
+  ],
+  "env": {
+    "IBM_CLOUD_API_KEY": {
+      "description": "Your IBM Cloud IAM API Key used for backend authentication.",
+      "required": true
+    },
+    "WATSONX_ORCHESTRATE_URL": {
+      "description": "The base URL of your watsonx Orchestrate instance (e.g., https://api.au-syd.watson-orchestrate.cloud.ibm.com...).",
+      "required": true
+    },
+    "ORCHESTRATE_AGENT_ID": {
+      "description": "The specific UUID for your live MechMind Agent.",
+      "required": true
+    }
+  },
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ],
+  "environments": {
+    "production": {
+      "scripts": {
+        "web": "uvicorn main:app --host 0.0.0.0 --port $PORT"
+      }
+    }
+  }
+}
