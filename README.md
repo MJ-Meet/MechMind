@@ -10,6 +10,8 @@
 
 > 🚀 **Live Demo**: [https://mech-mind-agent.vercel.app/](https://mech-mind-agent.vercel.app/)
 
+> 📦 **Original Repository**: [MJ-Meet/Mech-Mind-Agent](https://github.com/MJ-Meet/Mech-Mind-Agent) — This repo (`MechMind`) is the primary and latest version, consolidating all updates from the original.
+
 ---
 
 ## Table of Contents
