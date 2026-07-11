@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MechMind – Industrial Reliability Copilot</title>
+<link rel="icon" type="image/png" href="/assests/MechMind%20Logo.png"/><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   DESIGN SYSTEM & MODERN DARK THEME TOKENS
+═══════════════════════════════════════════════════ */
+:root {
+  --c-bg:            #0a0f1d;
+  --c-surface:       #121829;
+  --c-surface-2:     #1e2538;
+  --c-border:        rgba(255, 255, 255, 0.08);
+  --c-text:          #f1f5f9;
+  --c-text-muted:    #94a3b8;
+  --c-text-inv:      #0a0f1d;
+  --c-blue:          #3b82f6;
+  --c-blue-hover:    #60a5fa;
+  --c-blue-light:    rgba(59, 130, 246, 0.12);
+  --c-teal:          #14b8a6;
+  --c-green:         #10b981;
+  --c-green-light:   rgba(16, 185, 129, 0.12);
+  --c-yellow:        #f59e0b;
+  --c-yellow-light:  rgba(245, 158, 11, 0.12);
+  --c-orange:        #f97316;
+  --c-orange-light:  rgba(249, 115, 22, 0.12);
+  --c-red:           #ef4444;
+  --c-red-dark:      #991b1b;
+  --c-red-light:     rgba(239, 68, 68, 0.12);
+  --c-loto-bg:       #7f1d1d;
+  --c-loto-stripe:   #450a0a;
+
+  --nav-h:   56px;
+  --sidebar-w: 260px;
+  --radius:  12px;
+  --radius-sm: 6px;
+  --shadow:  0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.5);
+
+  --font: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+/* ═══════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: var(--font); font-size: 14px;
+             background: var(--c-bg); color: var(--c-text); line-height: 1.5; }
+a { color: var(--c-blue); text-decoration: none; }
+a:hover { color: var(--c-blue-hover); text-decoration: none; }
+button { cursor: pointer; font-family: var(--font); outline: none; border: none; }
+input, textarea, select { font-family: var(--font); outline: none; }
+img { max-width: 100%; }
+
+/* ═══════════════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--c-bg); }
+::-webkit-scrollbar-thumb { background: var(--c-surface-2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--c-text-muted); }
+
+/* ═══════════════════════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════════════════════ */
+#app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+/* TOP NAV */
+.nav {
+  height: var(--nav-h);
+  background: #090d16;
+  color: var(--c-text);
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 20px;
+  flex-shrink: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--c-border);
+  box-shadow: var(--shadow);
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; font-weight: 700;
+            font-size: 18px; letter-spacing: .5px; }
+.nav-logo img { height: 32px; width: auto; border-radius: 6px; object-fit: contain; }
+.nav-badge { background: linear-gradient(135deg, var(--c-blue), #1d4ed8); color: #fff; font-size: 10px;
+             padding: 2px 8px; border-radius: 20px; font-weight: 600;
+             letter-spacing: .5px; margin-left: 2px; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
+.nav-spacer { flex: 1; }
+.nav-status { display: flex; align-items: center; gap: 8px; font-size: 13px;
+              color: var(--c-text-muted); background: var(--c-surface); padding: 6px 12px; border-radius: 20px; border: 1px solid var(--c-border); }
+.status-dot { width: 8px; height: 8px; border-radius: 50%;
+              background: var(--c-green); animation: pulse-dot 2s infinite; }
+.status-dot.warn { background: var(--c-yellow); }
+.status-dot.error { background: var(--c-red); animation: none; }
+.nav-btn { background: var(--c-surface-2); border: 1px solid var(--c-border); color: var(--c-text);
+           padding: 7px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 500;
+           transition: all .2s; }
+.nav-btn:hover { background: var(--c-blue-light); border-color: var(--c-blue); color: var(--c-blue-hover); }
+.hamburger { display: none; background: none; border: none; color: var(--c-text);
+             padding: 4px; }
+
+/* MAIN CONTENT AREA */
+.main-wrap { display: flex; flex: 1; overflow: hidden; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--c-surface);
+  border-right: 1px solid var(--c-border);
+  display: flex; flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+  transition: transform .25s ease;
+}
+.sidebar-section { padding: 20px 0; border-bottom: 1px solid var(--c-border); }
+.sidebar-label { font-size: 11px; font-weight: 600; color: var(--c-text-muted);
+                 letter-spacing: 1px; text-transform: uppercase;
+                 padding: 0 20px 10px; }
+.sidebar-btn {
+  display: flex; align-items: center; gap: 12px;
+  width: calc(100% - 24px); background: none; border: none;
+  padding: 10px 16px; text-align: left; font-size: 13px; color: var(--c-text-muted);
+  transition: all .2s; border-radius: var(--radius); margin: 2px 12px;
+}
+.sidebar-btn:hover { background: var(--c-surface-2); color: var(--c-text); }
+.sidebar-btn.active { background: var(--c-blue-light); color: var(--c-blue-hover);
+                       font-weight: 600; }
+.sidebar-btn svg { flex-shrink: 0; opacity: .7; transition: transform .2s; }
+.sidebar-btn:hover svg { transform: translateX(2px); }
+
+/* UPLOAD ZONE */
+.upload-zone {
+  margin: 12px 16px;
+  border: 2px dashed var(--c-border);
+  border-radius: var(--radius);
+  padding: 20px 12px;
+  text-align: center; cursor: pointer;
+  transition: all .2s;
+  font-size: 12px; color: var(--c-text-muted);
+  background: rgba(255,255,255,0.01);
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--c-blue); background: var(--c-blue-light); color: var(--c-blue-hover);
+}
+.upload-zone input { display: none; }
+.upload-status { margin: 8px 20px 0; font-size: 11px; color: var(--c-green);
+                 min-height: 14px; font-weight: 500; }
+.upload-status.error { color: var(--c-red); }
+
+/* ═══════════════════════════════════════════════════
+   TAB PANELS
+═══════════════════════════════════════════════════ */
+.content { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--c-bg); }
+
+.tab-bar {
+  display: flex; border-bottom: 1px solid var(--c-border);
+  background: var(--c-surface); flex-shrink: 0;
+  padding: 0 12px;
+}
+.tab {
+  padding: 14px 20px; background: none; border: none; font-size: 13px;
+  color: var(--c-text-muted); border-bottom: 2px solid transparent;
+  transition: all .2s; white-space: nowrap; font-weight: 500;
+}
+.tab:hover { color: var(--c-text); }
+.tab.active { color: var(--c-blue-hover); border-bottom-color: var(--c-blue);
+              font-weight: 600; }
+
+.tab-panel { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+.tab-panel.active { display: flex; }
+
+/* ═══════════════════════════════════════════════════
+   CHAT PANEL
+═══════════════════════════════════════════════════ */
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 24px 24px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.msg { display: flex; gap: 14px; max-width: 860px; animation: fade-up .25s ease; }
+.msg.user { flex-direction: row-reverse; align-self: flex-end; }
+.msg.assistant { align-self: flex-start; }
+
+.msg-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+  box-shadow: var(--shadow);
+}
+.msg.user .msg-avatar { background: linear-gradient(135deg, var(--c-blue), #1d4ed8); color: #fff; }
+.msg.assistant .msg-avatar { background: var(--c-surface-2); color: #fff; border: 1px solid var(--c-border); }
+
+.msg-bubble {
+  padding: 14px 18px; border-radius: 16px; max-width: 720px; line-height: 1.6;
+  word-break: break-word; font-size: 14px;
+}
+.msg.user .msg-bubble { background: linear-gradient(135deg, var(--c-blue), #1d4ed8); color: #fff; border-radius: 16px 16px 4px 16px; box-shadow: 0 4px 12px rgba(37,99,235,0.2); }
+.msg.assistant .msg-bubble { background: var(--c-surface); border: 1px solid var(--c-border);
+                              border-radius: 16px 16px 16px 4px; box-shadow: var(--shadow); }
+.msg-meta { font-size: 10px; color: var(--c-text-muted); margin-top: 6px;
+            display: flex; align-items: center; gap: 8px; }
+.confidence-pill {
+  font-size: 10px; padding: 2px 8px; border-radius: 12px; font-weight: 600; letter-spacing: .3px;
+}
+.confidence-pill.high { background: var(--c-green-light); color: #34d399; }
+.confidence-pill.med  { background: var(--c-yellow-light); color: #fbbf24; }
+.confidence-pill.low  { background: var(--c-red-light); color: #f87171; }
+
+/* Markdown rendering inside assistant bubbles */
+.msg-bubble h2 { font-size: 16px; margin: 16px 0 8px; padding-bottom: 6px;
+                  border-bottom: 1px solid var(--c-border); font-weight: 600; color: #fff; }
+.msg-bubble h3 { font-size: 14px; margin: 14px 0 6px; font-weight: 600; color: #fff; }
+.msg-bubble p  { margin: 8px 0; }
+.msg-bubble ul, .msg-bubble ol { padding-left: 24px; margin: 8px 0; }
+.msg-bubble li { margin: 4px 0; }
+.msg-bubble strong { font-weight: 600; color: #fff; }
+.msg-bubble code {
+  font-family: var(--font-mono); font-size: 12px;
+  background: var(--c-surface-2); padding: 2px 6px; border-radius: 4px; color: #f43f5e;
+}
+.msg-bubble pre { background: #090d16; color: #f1f5f9; padding: 14px;
+                   border-radius: var(--radius); overflow-x: auto;
+                   font-size: 12px; line-height: 1.6; margin: 12px 0; border: 1px solid var(--c-border); }
+.msg-bubble pre code { background: none; padding: 0; color: inherit; }
+
+/* Markdown tables */
+.msg-bubble table {
+  width: 100%; border-collapse: collapse; font-size: 13px; margin: 14px 0;
+  border: 1px solid var(--c-border); border-radius: var(--radius); overflow: hidden;
+}
+.msg-bubble thead { background: var(--c-surface-2); color: #fff; }
+.msg-bubble th, .msg-bubble td {
+  padding: 10px 14px; text-align: left; border: 1px solid var(--c-border);
+}
+.msg-bubble tbody tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.msg-bubble tbody tr:hover { background: var(--c-blue-light); }
+
+/* Status badges inside bubbles */
+.badge-green { color: #34d399; font-weight: 600; background: rgba(5,150,105,0.15); padding: 1px 6px; border-radius: 4px; }
+.badge-yellow { color: #fbbf24; font-weight: 600; background: rgba(217,119,6,0.15); padding: 1px 6px; border-radius: 4px; }
+.badge-orange { color: #fb923c; font-weight: 600; background: rgba(234,88,12,0.15); padding: 1px 6px; border-radius: 4px; }
+.badge-red { color: #f87171; font-weight: 600; background: rgba(220,38,38,0.15); padding: 1px 6px; border-radius: 4px; }
+
+/* Typing indicator */
+.typing { display: flex; align-items: center; gap: 4px; padding: 8px 0; }
+.typing span { width: 6px; height: 6px; background: var(--c-text-muted);
+               border-radius: 50%; animation: bounce .9s infinite; }
+.typing span:nth-child(2) { animation-delay: .15s; }
+.typing span:nth-child(3) { animation-delay: .30s; }
+
+/* Chat input */
+.chat-input-area {
+  border-top: 1px solid var(--c-border); padding: 16px 24px;
+  display: flex; gap: 12px; align-items: flex-end;
+  background: var(--c-surface); flex-shrink: 0;
+}
+.chat-input-wrap { flex: 1; position: relative; }
+.chat-input {
+  width: 100%; resize: none; border: 1px solid var(--c-border);
+  border-radius: var(--radius); padding: 12px 48px 12px 16px;
+  font-size: 14px; font-family: var(--font); line-height: 1.5;
+  max-height: 140px; overflow-y: auto;
+  transition: all .2s;
+  background: var(--c-bg); color: var(--c-text);
+}
+.chat-input:focus { outline: none; border-color: var(--c-blue);
+                    box-shadow: 0 0 0 2px rgba(59,130,246,0.25); }
+.chat-input::placeholder { color: var(--c-text-muted); }
+.char-count { position: absolute; right: 14px; bottom: 10px;
+              font-size: 10px; color: var(--c-text-muted); }
+.send-btn {
+  background: linear-gradient(135deg, var(--c-blue), #1d4ed8); color: #fff; border: none;
+  width: 44px; height: 44px; border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s; flex-shrink: 0; box-shadow: 0 2px 8px rgba(37,99,235,0.2);
+}
+.send-btn:hover:not(:disabled) { background: linear-gradient(135deg, var(--c-blue-hover), var(--c-blue)); transform: translateY(-1px); }
+.send-btn:disabled { background: var(--c-surface-2); cursor: not-allowed; opacity: 0.6; box-shadow: none; }
+.chat-hints { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 24px 12px; background: var(--c-bg); }
+.hint-chip {
+  background: var(--c-surface); border: 1px solid var(--c-border);
+  border-radius: 20px; padding: 6px 14px; font-size: 11px; cursor: pointer;
+  color: var(--c-text-muted); transition: all .2s;
+  white-space: nowrap; font-weight: 500;
+}
+.hint-chip:hover { background: var(--c-blue-light); color: var(--c-blue-hover);
+                   border-color: var(--c-blue); }
+
+/* ═══════════════════════════════════════════════════
+   HMI TELEMETRY DASHBOARD
+═══════════════════════════════════════════════════ */
+.dashboard { flex: 1; overflow-y: auto; padding: 24px; }
+.dash-header { display: flex; align-items: center; justify-content: space-between;
+               margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.dash-title { font-size: 20px; font-weight: 700; color: #fff; }
+.dash-subtitle { font-size: 13px; color: var(--c-text-muted); margin-top: 2px; }
+
+/* KPI cards */
+.kpi-grid { display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px; margin-bottom: 24px; }
+.kpi-card {
+  background: var(--c-surface); border: 1px solid var(--c-border);
+  border-radius: var(--radius); padding: 18px;
+  border-top: 4px solid var(--c-blue);
+  transition: all .2s; box-shadow: var(--shadow);
+}
+.kpi-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.kpi-card.good  { border-top-color: var(--c-green); }
+.kpi-card.warn  { border-top-color: var(--c-yellow); }
+.kpi-card.alert { border-top-color: var(--c-orange); }
+.kpi-card.crit  { border-top-color: var(--c-red); animation: pulse-border 1.5s infinite; }
+.kpi-label { font-size: 11px; color: var(--c-text-muted); text-transform: uppercase;
+             letter-spacing: 1px; margin-bottom: 6px; font-weight: 600; }
+.kpi-value { font-size: 32px; font-weight: 700; line-height: 1.1; color: #fff; }
+.kpi-unit  { font-size: 12px; color: var(--c-text-muted); margin-top: 4px; }
+.kpi-status { font-size: 11px; font-weight: 600; margin-top: 10px; display: inline-block; padding: 2px 8px; border-radius: 4px; }
+.kpi-status.good { background: var(--c-green-light); color: #34d399; }
+.kpi-status.warn { background: var(--c-yellow-light); color: #fbbf24; }
+.kpi-status.alert { background: var(--c-orange-light); color: #fb923c; }
+.kpi-status.crit { background: var(--c-red-light); color: #f87171; }
+
+/* Telemetry form */
+.tele-form {
+  background: var(--c-surface); border: 1px solid var(--c-border);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow);
+}
+.tele-form-title { font-size: 16px; font-weight: 600; margin-bottom: 20px; color: #fff;
+                    display: flex; align-items: center; gap: 8px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr));
+             gap: 16px; }
+.form-field { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 11px; font-weight: 600; color: var(--c-text-muted);
+              text-transform: uppercase; letter-spacing: 1px; }
+.form-input {
+  border: 1px solid var(--c-border); border-radius: var(--radius);
+  padding: 10px 14px; font-size: 13px; color: var(--c-text);
+  background: var(--c-bg); transition: all .2s;
+}
+.form-input:focus { outline: none; border-color: var(--c-blue);
+                    box-shadow: 0 0 0 2px rgba(59,130,246,0.2); }
+.form-actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.btn { padding: 10px 24px; border-radius: var(--radius); font-size: 13px;
+       font-weight: 600; border: none; transition: all .2s; }
+.btn-primary { background: linear-gradient(135deg, var(--c-blue), #1d4ed8); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,0.25); }
+.btn-primary:hover { background: linear-gradient(135deg, var(--c-blue-hover), var(--c-blue)); transform: translateY(-1px); }
+.btn-secondary { background: var(--c-surface-2); color: var(--c-text);
+                 border: 1px solid var(--c-border); }
+.btn-secondary:hover { background: var(--c-blue-light); border-color: var(--c-blue); color: var(--c-blue-hover); }
+.btn-danger { background: var(--c-red); color: #fff; }
+.btn-danger:hover { background: var(--c-red-dark); }
+
+/* Gauge-style bar */
+.gauge-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.gauge-header { display: flex; justify-content: space-between;
+                font-size: 13px; color: var(--c-text-muted); }
+.gauge-bar-wrap { height: 10px; background: var(--c-surface-2); border-radius: 5px; overflow: hidden; }
+.gauge-bar { height: 100%; border-radius: 5px; transition: width .6s ease; }
+.gauge-bar.good   { background: var(--c-green); }
+.gauge-bar.warn   { background: var(--c-yellow); }
+.gauge-bar.alert  { background: var(--c-orange); }
+.gauge-bar.crit   { background: var(--c-red); }
+
+/* Data table */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  background: var(--c-surface-2); color: #fff; padding: 10px 14px; text-align: left;
+  font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+  border-bottom: 2px solid var(--c-border);
+}
+.data-table td { padding: 12px 14px; border-bottom: 1px solid var(--c-border); color: var(--c-text-muted); }
+.data-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+.data-table tbody tr:hover td { color: #fff; }
+.status-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: .3px;
+}
+.status-badge.good   { background: var(--c-green-light);  color: #34d399; }
+.status-badge.warn   { background: var(--c-yellow-light); color: #fbbf24; }
+.status-badge.alert  { background: var(--c-orange-light); color: #fb923c; }
+.status-badge.crit   { background: var(--c-red-light);    color: #f87171; }
+
+/* ═══════════════════════════════════════════════════
+   LOTO FULL-SCREEN ALERT
+═══════════════════════════════════════════════════ */
+#loto-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--c-loto-bg);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 30px,
+    rgba(0,0,0,.08) 30px,
+    rgba(0,0,0,.08) 60px
+  );
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 40px 20px; text-align: center; color: #fff;
+  animation: loto-flash .8s ease;
+}
+#loto-overlay.active { display: flex; }
+.loto-icon { font-size: 80px; margin-bottom: 16px;
+             animation: loto-pulse 1s infinite; }
+.loto-title { font-size: 36px; font-weight: 900; letter-spacing: 1px;
+                text-transform: uppercase; margin-bottom: 8px;
+                text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.loto-sub   { font-size: 18px; font-weight: 600; margin-bottom: 24px;
+                opacity: .9; }
+.loto-body  { max-width: 620px; font-size: 14px; line-height: 1.7;
+                background: rgba(0,0,0,0.35); border-radius: var(--radius);
+                padding: 20px 28px; margin-bottom: 32px; text-align: left;
+                border: 1px solid rgba(255,255,255,0.1); }
+.loto-body p { margin: 6px 0; }
+.loto-body strong { font-weight: 700; color: #fff; }
+.loto-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.loto-btn {
+  padding: 12px 28px; border-radius: var(--radius); font-size: 14px;
+  font-weight: 700; border: 2px solid rgba(255,255,255,.6); cursor: pointer;
+  text-transform: uppercase; letter-spacing: .5px; transition: all .15s;
+}
+.loto-btn-ack { background: #fff; color: var(--c-red-dark); }
+.loto-btn-ack:hover { background: #f4f4f4; transform: translateY(-1px); }
+.loto-btn-copy { background: transparent; color: #fff; }
+.loto-btn-copy:hover { background: rgba(255,255,255,.15); transform: translateY(-1px); }
+
+/* ═══════════════════════════════════════════════════
+   WELCOME / EMPTY STATE
+═══════════════════════════════════════════════════ */
+.empty-state {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 60px 20px; text-align: center; color: var(--c-text-muted);
+}
+.empty-state h2 { font-size: 24px; color: #fff; margin-bottom: 12px; font-weight: 700; }
+.empty-state p { max-width: 480px; line-height: 1.7; font-size: 14px; }
+
+/* Quick-action cards */
+.quick-actions { display: grid;
+                  grid-template-columns: repeat(auto-fill, minmax(220px,1fr));
+                  gap: 14px; margin-top: 32px; max-width: 800px; width: 100%; }
+.qa-card {
+  background: var(--c-surface); border: 1px solid var(--c-border);
+  border-radius: var(--radius); padding: 18px 20px; cursor: pointer;
+  transition: all .2s; text-align: left; box-shadow: var(--shadow);
+}
+.qa-card:hover { border-color: var(--c-blue); box-shadow: 0 4px 20px rgba(59,130,246,0.15); transform: translateY(-2px); }
+.qa-card-title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+.qa-card-desc  { font-size: 12px; color: var(--c-text-muted); line-height: 1.5; }
+
+/* ═══════════════════════════════════════════════════
+   NOTIFICATIONS / TOASTS
+═══════════════════════════════════════════════════ */
+#toast-area { position: fixed; bottom: 24px; right: 24px; z-index: 1000;
+              display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--c-surface); color: var(--c-text); padding: 14px 20px;
+  border-radius: var(--radius); font-size: 13px; min-width: 240px;
+  max-width: 380px; box-shadow: var(--shadow-lg);
+  animation: slide-in-right .25s ease;
+  display: flex; align-items: flex-start; gap: 12px;
+  border: 1px solid var(--c-border);
+}
+.toast.success { border-left: 4px solid var(--c-green); }
+.toast.error   { border-left: 4px solid var(--c-red); }
+.toast.warn    { border-left: 4px solid var(--c-yellow); }
+.toast.info    { border-left: 4px solid var(--c-blue); }
+.toast-dismiss { margin-left: auto; background: none; border: none;
+                  color: var(--c-text-muted); font-size: 18px; line-height: 1;
+                  cursor: pointer; flex-shrink: 0; }
+
+/* ═══════════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════════ */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes bounce {
+  0%,80%,100% { transform: translateY(0); }
+  40%         { transform: translateY(-6px); }
+}
+@keyframes pulse-dot {
+  0%,100% { opacity: 1; }
+  50%     { opacity: .3; }
+}
+@keyframes pulse-border {
+  0%,100% { border-top-color: var(--c-red); }
+  50%     { border-top-color: #ff6166; }
+}
+@keyframes loto-flash {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes loto-pulse {
+  0%,100% { transform: scale(1); }
+  50%     { transform: scale(1.12); }
+}
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ═══════════════════════════════════════════════════
+   MOBILE RESPONSIVE
+═══════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed; left: 0; top: var(--nav-h); bottom: 0;
+    z-index: 200; transform: translateX(-100%); box-shadow: var(--shadow-lg);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .hamburger { display: flex; }
+  .nav-status .status-label { display: none; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .form-grid { grid-template-columns: 1fr; }
+  .chat-hints { display: none; }
+  .loto-title { font-size: 24px; }
+  .loto-icon  { font-size: 56px; }
+  .quick-actions { grid-template-columns: 1fr 1fr; }
+  .tab { padding: 10px 12px; font-size: 12px; }
+}
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .quick-actions { grid-template-columns: 1fr; }
+  .loto-actions { flex-direction: column; }
+}
+
+/* ═══════════════════════════════════════════════════
+   PRINT / PDF EXPORT
+═══════════════════════════════════════════════════ */
+@media print {
+  /* Force browsers to print background colours */
+  * { -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important; }
+
+  body { background: #fff !important; color: #000 !important;
+         font-size: 12pt; font-family: Arial, sans-serif; }
+
+  /* Hide all UI chrome */
+  .nav, .sidebar, .tab-bar, .chat-hints, .chat-input-area,
+  #toast-area, #loto-overlay, #hamburgerBtn, #exportPdfBtn,
+  .msg-meta, .empty-state { display: none !important; }
+
+  /* Layout: full width, no overflow clipping */
+  #app, .main-wrap, .content { display: block !important;
+      width: 100% !important; margin: 0 !important;
+      padding: 0 !important; height: auto !important;
+      overflow: visible !important; }
+
+  /* Show only the chat panel */
+  .tab-panel { display: none !important; }
+  #panel-chat { display: block !important; }
+
+  /* Chat message list: scroll off, full height */
+  .chat-messages {
+    display: block !important;
+    height: auto !important; max-height: none !important;
+    overflow: visible !important;
+    border: none !important; padding: 0 !important;
+  }
+
+  /* Individual messages */
+  .msg {
+    display: block !important;
+    break-inside: avoid;
+    margin-bottom: 14pt;
+    page-break-inside: avoid;
+  }
+  .msg-avatar { display: none !important; }
+
+  /* Assistant bubble – light grey on white */
+  .msg.assistant .msg-bubble {
+    display: block !important;
+    background: #f4f4f4 !important;
+    color: #000 !important;
+    border: 1px solid #cccccc !important;
+    padding: 10pt !important;
+    border-radius: 4pt !important;
+    box-shadow: none !important;
+    width: 100% !important;
+  }
+
+  /* User bubble – light blue on white */
+  .msg.user .msg-bubble {
+    display: block !important;
+    background: #ddeeff !important;
+    color: #000 !important;
+    border: 1px solid #0f62fe !important;
+    padding: 10pt !important;
+    border-radius: 4pt !important;
+    box-shadow: none !important;
+    width: 100% !important;
+  }
+
+  /* Tables */
+  .msg-bubble table { border-collapse: collapse !important; width: 100%; }
+  .msg-bubble th, .msg-bubble td {
+    border: 1px solid #999 !important;
+    padding: 4pt 8pt !important; font-size: 10pt; color: #000 !important;
+  }
+  .msg-bubble thead { background: #dddddd !important; }
+  .msg-bubble th { font-weight: bold !important; color: #000 !important; }
+  .msg-bubble tbody tr:nth-child(even) { background: #f9f9f9 !important; }
+
+  /* Code */
+  .msg-bubble pre  { background: #eeeeee !important; color: #000 !important;
+                     padding: 8pt !important; font-size: 9pt; }
+  .msg-bubble code { background: #eeeeee !important; color: #000 !important; }
+
+  /* Print-only report header */
+  .print-header { display: block !important; }
+
+  @page { margin: 18mm 20mm; }
+}
+.print-header { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══════════════ TOP NAVIGATION ═══════════════ -->
+  <nav class="nav">
+    <button class="hamburger" id="hamburgerBtn" aria-label="Menu" onclick="toggleSidebar()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect x="2" y="5"  width="16" height="1.5" rx=".75" fill="currentColor"/>
+        <rect x="2" y="9"  width="16" height="1.5" rx=".75" fill="currentColor"/>
+        <rect x="2" y="13" width="16" height="1.5" rx=".75" fill="currentColor"/>
+      </svg>
+    </button>
+
+    <div class="nav-logo">
+      <img src="/assests/MechMind%20Logo.png" alt="MechMind Logo" style="height: 32px; width: auto; border-radius: 4px; object-fit: contain; margin-right: 6px;"/>
+      MechMind
+      <span class="nav-badge">COPILOT</span>
+    </div>
+
+    <div class="nav-spacer"></div>
+
+    <div class="nav-status">
+      <div class="status-dot" id="statusDot"></div>
+      <span class="status-label" id="statusLabel">Connecting…</span>
+    </div>
+
+    <button class="nav-btn" onclick="exportPdf()" title="Export chat as PDF" id="exportPdfBtn">
+      ⬇ Export PDF
+    </button>
+    <button class="nav-btn" onclick="clearSession()" title="Clear session and history">
+      ↺ New Session
+    </button>
+  </nav>
+
+  <!-- ═══════════════ MAIN WRAP ═══════════════ -->
+  <div class="main-wrap">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section">
+        <p class="sidebar-label">Navigation</p>
+        <button class="sidebar-btn active" id="nav-chat" onclick="switchTab('chat', this)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M2 3h12v8H9l-3 2v-2H2V3z" stroke="currentColor" stroke-width="1.3" fill="none"/>
+          </svg>
+          AI Chat Copilot
+        </button>
+        <button class="sidebar-btn" id="nav-dash" onclick="switchTab('dash', this)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="9" width="3" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="6.5" y="5" width="3" height="9" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="11" y="2" width="3" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          HMI Telemetry
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="sidebar-label">OEM Documents</p>
+        <label class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept=".pdf,.txt,.csv,.xlsx,.docx,.md"
+                 onchange="handleFileUpload(this.files[0])"/>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="margin-bottom:6px">
+            <path d="M12 4v12M8 8l4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M4 20h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <div>Click or drag to upload</div>
+          <div style="font-size:10px;margin-top:2px">PDF · DOCX · CSV · XLSX · TXT</div>
+        </label>
+        <div class="upload-status" id="uploadStatus"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="sidebar-label">Quick Diagnostics</p>
+        <button class="sidebar-btn" onclick="insertPrompt('Generate a full Root Cause Analysis for the current telemetry readings.')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M8 5v4M8 11v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          RCA Request
+        </button>
+        <button class="sidebar-btn" onclick="insertPrompt('Generate a Predictive Maintenance plan for the current asset based on the telemetry and uploaded documentation.')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="3" y="2" width="10" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M6 6h4M6 9h4M6 12h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+          PM Plan
+        </button>
+        <button class="sidebar-btn" onclick="insertPrompt('Summarise all telemetry readings in a structured markdown table with current values, thresholds, status, and recommended actions.')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="3" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M2 7h12M6 3v10" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+          Telemetry Summary
+        </button>
+        <button class="sidebar-btn" onclick="insertPrompt('Based on the uploaded OEM documentation, what are the recommended lubrication intervals and oil specifications for this equipment?')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 2c0 0-4 3-4 7a4 4 0 0 0 8 0c0-4-4-7-4-7z" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          OEM Lubrication Query
+        </button>
+        <button class="sidebar-btn" onclick="insertPrompt('List all FMEA failure modes identified in the uploaded documentation for this asset class.')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 2L2 13h12L8 2z" stroke="currentColor" stroke-width="1.3" fill="none"/>
+            <path d="M8 7v3M8 11.5v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          FMEA Lookup
+        </button>
+      </div>
+
+      <div class="sidebar-section" style="padding:16px;font-size:11px;color:var(--c-text-muted);">
+        <strong style="color:var(--c-text)">Session ID</strong><br/>
+        <code id="sessionIdDisplay" style="font-family:var(--font-mono);font-size:10px;word-break:break-all">—</code>
+        <br/><br/>
+        <strong style="color:var(--c-text)">Doc Context</strong><br/>
+        <span id="docContextInfo">No document loaded</span>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <div class="content" id="mainContent">
+
+      <!-- TAB BAR -->
+      <div class="tab-bar">
+        <button class="tab active" id="tab-chat" onclick="switchTab('chat', null, this)">
+          💬 AI Copilot Chat
+        </button>
+        <button class="tab" id="tab-dash" onclick="switchTab('dash', null, this)">
+          📡 HMI Telemetry Dashboard
+        </button>
+      </div>
+
+      <!-- ══ CHAT PANEL ══ -->
+      <div class="tab-panel active" id="panel-chat">
+        <div class="chat-messages" id="chatMessages">
+          <!-- Welcome / empty state -->
+          <div class="empty-state" id="emptyState">
+            <div class="empty-state-icon"></div>
+            <h2>Welcome to MechMind</h2>
+            <p>Your AI-powered Industrial Reliability Copilot. Upload OEM documentation, enter telemetry readings, and ask anything about predictive maintenance, RCA, FMEA, or LOTO procedures.</p>
+            <div class="quick-actions">
+              <div class="qa-card" onclick="insertPrompt('What are the top 5 causes of premature bearing failure in centrifugal pumps?')">
+                <div class="qa-card-title">Bearing Failure Analysis</div>
+                <div class="qa-card-desc">Top causes &amp; corrective actions for centrifugal pump bearings</div>
+              </div>
+              <div class="qa-card" onclick="insertPrompt('Explain the ISO 10816 vibration severity chart and at what levels should I shut down equipment?')">
+                <div class="qa-card-title">Vibration Severity Guide</div>
+                <div class="qa-card-desc">ISO 10816 thresholds and shutdown criteria explained</div>
+              </div>
+              <div class="qa-card" onclick="insertPrompt('Generate a LOTO procedure checklist for a 480V three-phase motor.')">
+                <div class="qa-card-title">LOTO Checklist</div>
+                <div class="qa-card-desc">Lockout/Tagout steps for 3-phase motor isolation</div>
+              </div>
+              <div class="qa-card" onclick="insertPrompt('What does a 15% positive deviation in oil viscosity indicate and what action should I take?')">
+                <div class="qa-card-title">Oil Analysis Interpretation</div>
+                <div class="qa-card-desc">Viscosity deviation meaning and maintenance actions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prompt hints -->
+        <div class="chat-hints" id="chatHints">
+          <span class="hint-chip" onclick="insertPrompt('Perform an RCA for high vibration on Pump-101')">RCA: Pump-101</span>
+          <span class="hint-chip" onclick="insertPrompt('What is the predictive maintenance interval for this motor based on the OEM manual?')">PM Interval</span>
+          <span class="hint-chip" onclick="insertPrompt('Explain motor current imbalance causes and corrections')">Current Imbalance</span>
+          <span class="hint-chip" onclick="insertPrompt('List LOTO steps for isolating a steam turbine')">LOTO: Steam Turbine</span>
+          <span class="hint-chip" onclick="insertPrompt('Summarise the telemetry in a table')">Telemetry Table</span>
+        </div>
+
+        <!-- Chat input -->
+        <div class="chat-input-area">
+          <div class="chat-input-wrap">
+            <textarea class="chat-input" id="chatInput" rows="1"
+              placeholder="Ask about maintenance, RCA, FMEA, LOTO, telemetry… (Enter to send, Shift+Enter for newline)"
+              oninput="autoResize(this);updateCharCount(this)"
+              onkeydown="handleKey(event)"></textarea>
+            <span class="char-count" id="charCount">0</span>
+          </div>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send message (Enter)">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M2 9h14M11 4l5 5-5 5" stroke="#fff" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ══ HMI TELEMETRY PANEL ══ -->
+      <div class="tab-panel" id="panel-dash">
+        <div class="dashboard">
+
+          <div class="dash-header">
+            <div>
+              <div class="dash-title">HMI Telemetry Control Dashboard</div>
+              <div class="dash-subtitle">Real-time equipment health monitoring — ISO 10816 / ISO 20816 compliant</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-secondary" onclick="loadDemoData()">Load Demo Data</button>
+              <button class="btn btn-primary"   onclick="analyzeTelemetry()">⚡ Analyze &amp; Chat</button>
+            </div>
+          </div>
+
+          <!-- KPI Cards (populated by JS) -->
+          <div class="kpi-grid" id="kpiGrid">
+            <div class="kpi-card">
+              <div class="kpi-label">Vibration RMS</div>
+              <div class="kpi-value" id="kpi-vib">—</div>
+              <div class="kpi-unit">mm/s</div>
+              <div class="kpi-status" id="kpi-vib-status">Enter data below</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Bearing Temp Δ</div>
+              <div class="kpi-value" id="kpi-temp">—</div>
+              <div class="kpi-unit">°C above ambient</div>
+              <div class="kpi-status" id="kpi-temp-status">Enter data below</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Current Imbalance</div>
+              <div class="kpi-value" id="kpi-imbal">—</div>
+              <div class="kpi-unit">%</div>
+              <div class="kpi-status" id="kpi-imbal-status">Enter data below</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Oil Viscosity Δ</div>
+              <div class="kpi-value" id="kpi-oil">—</div>
+              <div class="kpi-unit">% deviation</div>
+              <div class="kpi-status" id="kpi-oil-status">Enter data below</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Runtime Hours</div>
+              <div class="kpi-value" id="kpi-runtime">—</div>
+              <div class="kpi-unit">hours</div>
+              <div class="kpi-status" id="kpi-runtime-status">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Since Maintenance</div>
+              <div class="kpi-value" id="kpi-maint">—</div>
+              <div class="kpi-unit">days</div>
+              <div class="kpi-status" id="kpi-maint-status">—</div>
+            </div>
+          </div>
+
+          <!-- Gauge bars -->
+          <div class="tele-form" style="margin-bottom:20px;">
+            <div class="tele-form-title">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2z" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M8 8V5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="8" cy="10" r=".8" fill="currentColor"/>
+              </svg>
+              Health Gauges
+            </div>
+            <div id="gaugeRows"></div>
+          </div>
+
+          <!-- Input Form -->
+          <div class="tele-form">
+            <div class="tele-form-title">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M4 8h8M8 4v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              Enter Telemetry Readings
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form-label" for="f-asset-id">Asset ID *</label>
+                <input class="form-input" id="f-asset-id" type="text" placeholder="e.g. PUMP-101"/>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="f-asset-name">Asset Name *</label>
+                <input class="form-input" id="f-asset-name" type="text" placeholder="e.g. Cooling Water Pump"/>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="f-vib">Vibration RMS (mm/s)</label>
+                <input class="form-input" id="f-vib" type="number" step="0.01" min="0" placeholder="e.g. 3.8"
+                       oninput="liveUpdateKpi()"/>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="f-temp">Bearing Temp Δ (°C)</label>
+                <input class="form-input" id="f-temp" type="number" step="0.1" placeholder="e.g. 45"
+                       oninput="liveUpdateKpi()"/>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="f-ia">Motor Current Phase A (A)</label>
+                <input class="form-input" id="f-ia" type="number" step="0.01" placeholder="e.g. 18.2"
+                       oninput="liveUpdateKpi()"/>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="f-ib">Motor Current Phase B (A)</label>
+                <input class="form-input" id="f-ib" type="number" step="0.01" placeholder="e.g. 18.5"
+                       oninput="liveUpdateKpi()"/>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="f-ic">Motor Current Phase C (A)</label>
+                <input class="form-input" id="f-ic" type="number" step="0.01" placeholder="e.g. 17.9"
+                       oninput="liveUpdateKpi()"/>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="f-oil">Oil Viscosity Δ (%)</label>
+                <input class="form-input" id="f-oil" type="number" step="0.1" placeholder="e.g. +12"
+                       oninput="liveUpdateKpi()"/>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="f-runtime">Runtime Hours</label>
+                <input class="form-input" id="f-runtime" type="number" step="1" min="0" placeholder="e.g. 8750"
+                       oninput="liveUpdateKpi()"/>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="f-maint">Days Since Last Maintenance</label>
+                <input class="form-input" id="f-maint" type="number" step="1" min="0" placeholder="e.g. 42"
+                       oninput="liveUpdateKpi()"/>
+              </div>
+              <div class="form-field" style="grid-column:1/-1">
+                <label class="form-label" for="f-notes">Operator Notes</label>
+                <input class="form-input" id="f-notes" type="text"
+                       placeholder="e.g. Unusual high-frequency noise from coupling end"/>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="analyzeTelemetry()">⚡ Analyze with AI</button>
+              <button class="btn btn-secondary" onclick="loadDemoData()">Load Demo Data</button>
+              <button class="btn btn-secondary" onclick="clearTelemetryForm()">Clear</button>
+            </div>
+          </div>
+
+          <!-- Readings history table -->
+          <div class="tele-form">
+            <div class="tele-form-title">📋 Telemetry Log</div>
+            <div style="overflow-x:auto;">
+              <table class="data-table" id="telemetryLogTable">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th><th>Asset</th><th>Vibration</th>
+                    <th>Bearing Temp</th><th>Imbalance</th><th>Oil Δ</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="telemetryLogBody">
+                  <tr><td colspan="7" style="text-align:center;color:var(--c-text-muted);padding:24px">No readings logged yet</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div><!-- /dashboard -->
+      </div><!-- /panel-dash -->
+
+    </div><!-- /content -->
+  </div><!-- /main-wrap -->
+</div><!-- /app -->
+
+<!-- ═══════════════ LOTO OVERLAY ═══════════════ -->
+<div id="loto-overlay" role="alertdialog" aria-modal="true" aria-labelledby="lotoTitle" tabindex="-1">
+  <div class="loto-icon">⚠️</div>
+  <div class="loto-title" id="lotoTitle">CRITICAL SAFETY MANDATE</div>
+  <div class="loto-sub">LOCKOUT / TAGOUT (LOTO) REQUIRED</div>
+  <div class="loto-body" id="lotoBody">
+    <p><strong>Energy Isolation Required Before Proceeding.</strong></p>
+    <p>• De-energize all electrical, pneumatic, hydraulic, and mechanical sources.</p>
+    <p>• Apply your personal lock to each energy isolation point.</p>
+    <p>• Attach danger tag: "DO NOT OPERATE – Equipment Under Maintenance."</p>
+    <p>• Verify zero energy state before commencing work.</p>
+    <p>• Follow your site-specific LOTO procedure and obtain all required permits.</p>
+  </div>
+  <div class="loto-actions">
+    <button class="loto-btn loto-btn-copy" onclick="copyLotoText()">📋 Copy Mandate</button>
+    <button class="loto-btn loto-btn-ack"  onclick="dismissLoto()">✓ Acknowledged — I Have Applied LOTO</button>
+  </div>
+</div>
+
+<!-- TOAST AREA -->
+<div id="toast-area"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════ -->
+<script>
+/* ─── State ─────────────────────────────────────────── */
+let SESSION_ID   = '';
+let isLoading    = false;
+let lotoText     = '';
+let docLoaded    = false;
+let telemetryLog = [];
+
+/* ─── Init ──────────────────────────────────────────── */
+async function init() {
+  await createSession();
+  checkHealth();
+}
+
+async function createSession() {
+  try {
+    const r = await fetch('/api/session', { method: 'POST' });
+    const d = await r.json();
+    SESSION_ID = d.session_id;
+    document.getElementById('sessionIdDisplay').textContent = SESSION_ID.slice(0,8)+'…';
+  } catch (e) {
+    SESSION_ID = crypto.randomUUID ? crypto.randomUUID() : 'local-' + Date.now();
+    document.getElementById('sessionIdDisplay').textContent = SESSION_ID.slice(0,8)+'… (local)';
+  }
+}
+
+async function checkHealth() {
+  const dot   = document.getElementById('statusDot');
+  const label = document.getElementById('statusLabel');
+  try {
+    const r = await fetch('/api/health');
+    const d = await r.json();
+    if (d.configured) {
+      dot.className = 'status-dot';
+      label.textContent = 'Watsonx Connected';
+    } else {
+      dot.className = 'status-dot warn';
+      label.textContent = 'Credentials missing';
+    }
+  } catch {
+    dot.className = 'status-dot error';
+    label.textContent = 'Backend offline';
+  }
+}
+
+async function clearSession() {
+  if (SESSION_ID) await fetch(`/api/session/${SESSION_ID}`, { method: 'DELETE' }).catch(()=>{});
+  SESSION_ID = '';
+  docLoaded = false;
+  document.getElementById('chatMessages').innerHTML = `
+    <div class="empty-state" id="emptyState">
+      <div class="empty-state-icon"></div>
+      <h2>Welcome to MechMind</h2>
+      <p>Your AI-powered Industrial Reliability Copilot. Upload OEM documentation, enter telemetry readings, and ask anything about predictive maintenance, RCA, FMEA, or LOTO procedures.</p>
+      <div class="quick-actions">
+        <div class="qa-card" onclick="insertPrompt('What are the top 5 causes of premature bearing failure in centrifugal pumps?')">
+          <div class="qa-card-title">Bearing Failure Analysis</div>
+          <div class="qa-card-desc">Top causes &amp; corrective actions for centrifugal pump bearings</div>
+        </div>
+        <div class="qa-card" onclick="insertPrompt('Explain the ISO 10816 vibration severity chart and at what levels should I shut down equipment?')">
+          <div class="qa-card-title">Vibration Severity Guide</div>
+          <div class="qa-card-desc">ISO 10816 thresholds and shutdown criteria explained</div>
+        </div>
+        <div class="qa-card" onclick="insertPrompt('Generate a LOTO procedure checklist for a 480V three-phase motor.')">
+          <div class="qa-card-title">LOTO Checklist</div>
+          <div class="qa-card-desc">Lockout/Tagout steps for 3-phase motor isolation</div>
+        </div>
+        <div class="qa-card" onclick="insertPrompt('What does a 15% positive deviation in oil viscosity indicate and what action should I take?')">
+          <div class="qa-card-title">Oil Analysis Interpretation</div>
+          <div class="qa-card-desc">Viscosity deviation meaning and maintenance actions</div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('uploadStatus').textContent = '';
+  document.getElementById('docContextInfo').textContent = 'No document loaded';
+  await createSession();
+  showToast('Session cleared', 'info');
+}
+
+/* ─── Tab switching ─────────────────────────────────── */
+function switchTab(tab, sidebarBtn, tabBtn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (sidebarBtn) sidebarBtn.classList.add('active');
+
+  // Close sidebar on mobile after navigation
+  if (window.innerWidth <= 768) closeSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+/* ─── Chat ──────────────────────────────────────────── */
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+}
+
+function updateCharCount(el) {
+  document.getElementById('charCount').textContent = el.value.length;
+}
+
+function insertPrompt(text) {
+  const inp = document.getElementById('chatInput');
+  inp.value = text;
+  autoResize(inp);
+  updateCharCount(inp);
+  inp.focus();
+  switchTab('chat', document.getElementById('nav-chat'));
+  document.getElementById('tab-chat').classList.add('active');
+}
+
+async function sendMessage() {
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text || isLoading) return;
+
+  // Hide empty state
+  const empty = document.getElementById('emptyState');
+  if (empty) empty.remove();
+
+  addMessage('user', text);
+  inp.value = '';
+  inp.style.height = 'auto';
+  document.getElementById('charCount').textContent = '0';
+
+  setLoading(true);
+  addTypingIndicator();
+
+  try {
+    const payload = { session_id: SESSION_ID, message: text, history: [] };
+
+    // Attach telemetry if values are filled
+    const tel = collectTelemetry();
+    if (tel) payload.telemetry = tel;
+
+    const r = await fetch('/api/chat', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload),
+    });
+
+    removeTypingIndicator();
+
+    if (!r.ok) {
+      // Parse the JSON body first; fall back to status text if that fails
+      let errDetail = `HTTP ${r.status} ${r.statusText}`;
+      try {
+        const errBody = await r.json();
+        errDetail = errBody.detail || errBody.message || errDetail;
+      } catch (_) { /* body was not JSON */ }
+
+      // Surface a user-friendly message with actionable guidance
+      const guidance = {
+        401: 'Authentication failed — check IBM_CLOUD_API_KEY in .env',
+        403: 'Access denied — verify ORCHESTRATE_AGENT_ID permissions',
+        404: 'Agent not found — verify WATSONX_ORCHESTRATE_URL and ORCHESTRATE_AGENT_ID',
+        422: 'Invalid request payload — check telemetry field types',
+        500: 'Backend error — check server logs for the full stack trace',
+        502: 'watsonx Orchestrate unreachable — verify URL and network',
+        503: 'Backend cannot reach watsonx Orchestrate — check WATSONX_ORCHESTRATE_URL',
+      }[r.status] || '';
+
+      const fullMsg = guidance
+        ? `**API Error ${r.status}:** ${errDetail}\n\n💡 *${guidance}*`
+        : `**API Error ${r.status}:** ${errDetail}`;
+
+      addMessage('assistant', `⚠️ ${fullMsg}`);
+      setLoading(false);
+      return;
+    }
+
+    const d = await r.json();
+    addMessage('assistant', d.reply, d.confidence, d.timestamp);
+
+    if (d.is_loto_alert) triggerLoto(d.reply);
+
+  } catch (err) {
+    removeTypingIndicator();
+    // Network-level error (backend not running, DNS failure, etc.)
+    addMessage('assistant',
+      `⚠️ **Connection error:** ${err.message}\n\n` +
+      `💡 *Make sure the backend is running: \`python main.py\` in the mechmind/ folder.*`
+    );
+  }
+
+  setLoading(false);
+}
+
+function setLoading(state) {
+  isLoading = state;
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = state;
+}
+
+function addMessage(role, content, confidence, timestamp) {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+
+  const avatarLabel = role === 'user' ? 'ME' : 'MM';
+  const time = timestamp
+    ? new Date(timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})
+    : new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+
+  let confidenceHtml = '';
+  if (confidence !== null && confidence !== undefined && role === 'assistant') {
+    const cls = confidence >= 90 ? 'high' : confidence >= 70 ? 'med' : 'low';
+    confidenceHtml = `<span class="confidence-pill ${cls}">${confidence}% confidence</span>`;
+  }
+
+  const metaHtml = `<div class="msg-meta">${time}${confidenceHtml}</div>`;
+
+  div.innerHTML = `
+    <div class="msg-avatar">${avatarLabel}</div>
+    <div>
+      <div class="msg-bubble">${role === 'assistant' ? renderMarkdown(content) : escapeHtml(content)}</div>
+      ${metaHtml}
+    </div>`;
+
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function addTypingIndicator() {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg assistant';
+  div.id = 'typing-indicator';
+  div.innerHTML = `
+    <div class="msg-avatar">MM</div>
+    <div>
+      <div class="msg-bubble">
+        <div class="typing"><span></span><span></span><span></span></div>
+      </div>
+    </div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTypingIndicator() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+/* ─── Markdown renderer (lightweight) ─────────────── */
+function renderMarkdown(text) {
+  let h = escapeHtml(text);
+
+  // Tables  (must run before other replacements)
+  h = h.replace(/\|(.+)\|\n\|[-| :]+\|\n((?:\|.+\|\n?)+)/g, (_, header, rows) => {
+    const ths = header.split('|').filter(c => c.trim()).map(c =>
+      `<th>${c.trim()}</th>`).join('');
+    const trs = rows.trim().split('\n').map(row => {
+      const tds = row.split('|').filter(c => c.trim()).map(c =>
+        `<td>${c.trim()}</td>`).join('');
+      return `<tr>${tds}</tr>`;
+    }).join('');
+    return `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+  });
+
+  // Headings
+  h = h.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  h = h.replace(/^## (.+)$/gm,  '<h2>$1</h2>');
+  h = h.replace(/^# (.+)$/gm,   '<h2>$1</h2>');
+
+  // Bold / italic
+  h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  h = h.replace(/\*(.+?)\*/g,     '<em>$1</em>');
+
+  // Code blocks
+  h = h.replace(/```[\w]*\n([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+  h = h.replace(/`(.+?)`/g, '<code>$1</code>');
+
+  // Lists
+  h = h.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+  h = h.replace(/^[-*] (.+)$/gm,  '<li>$1</li>');
+  h = h.replace(/(<li>[\s\S]*?<\/li>)(?=\s*<li>|$)/g, '<ul>$&</ul>');
+
+  // Colour status tags
+  h = h.replace(/🟢 ([^\n<]+)/g, '🟢 <span class="badge-green">$1</span>');
+  h = h.replace(/🟡 ([^\n<]+)/g, '🟡 <span class="badge-yellow">$1</span>');
+  h = h.replace(/🟠 ([^\n<]+)/g, '🟠 <span class="badge-orange">$1</span>');
+  h = h.replace(/🔴 ([^\n<]+)/g, '🔴 <span class="badge-red">$1</span>');
+
+  // Paragraphs — double newlines
+  h = h.replace(/\n\n+/g, '</p><p>');
+  h = h.replace(/\n/g, '<br/>');
+  h = '<p>' + h + '</p>';
+
+  // Cleanup orphan <p> around block elements
+  h = h.replace(/<p>(<(?:h[23]|ul|ol|pre|table)[^>]*>)/g, '$1');
+  h = h.replace(/(<\/(?:h[23]|ul|ol|pre|table)>)<\/p>/g, '$1');
+
+  return h;
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')
+          .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ─── File upload ───────────────────────────────────── */
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover',  e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', ()  => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  if (e.dataTransfer.files[0]) handleFileUpload(e.dataTransfer.files[0]);
+});
+
+async function handleFileUpload(file) {
+  if (!file) return;
+  const statusEl = document.getElementById('uploadStatus');
+  statusEl.className = 'upload-status';
+  statusEl.textContent = `⏳ Uploading ${file.name}…`;
+
+  const fd = new FormData();
+  fd.append('session_id', SESSION_ID);
+  fd.append('file', file);
+
+  try {
+    const r = await fetch('/api/upload', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (!r.ok) { statusEl.className='upload-status error'; statusEl.textContent=d.detail; return; }
+    docLoaded = true;
+    statusEl.textContent = `✓ ${file.name} (${d.chars_extracted.toLocaleString()} chars)`;
+    document.getElementById('docContextInfo').textContent =
+      `${file.name} — ${d.chars_extracted.toLocaleString()} chars`;
+    showToast(`"${file.name}" loaded into agent context`, 'success');
+  } catch (err) {
+    statusEl.className = 'upload-status error';
+    statusEl.textContent = 'Upload failed: ' + err.message;
+  }
+}
+
+/* ─── Telemetry helpers ─────────────────────────────── */
+function collectTelemetry() {
+  const assetId   = document.getElementById('f-asset-id').value.trim();
+  const assetName = document.getElementById('f-asset-name').value.trim();
+  if (!assetId || !assetName) return null;
+
+  const safe = id => { const v=document.getElementById(id).value; return v===''?null:parseFloat(v); };
+  const safeInt = id => { const v=document.getElementById(id).value; return v===''?null:parseInt(v); };
+
+  return {
+    asset_id:   assetId,
+    asset_name: assetName,
+    vibration_rms:            safe('f-vib'),
+    bearing_temp:             safe('f-temp'),
+    motor_current_a:          safe('f-ia'),
+    motor_current_b:          safe('f-ib'),
+    motor_current_c:          safe('f-ic'),
+    oil_viscosity_deviation:  safe('f-oil'),
+    runtime_hours:            safe('f-runtime'),
+    last_maintenance_days:    safeInt('f-maint'),
+    notes: document.getElementById('f-notes').value.trim() || null,
+  };
+}
+
+function liveUpdateKpi() {
+  const safe = id => { const v=document.getElementById(id).value; return v===''?null:parseFloat(v); };
+
+  const vib  = safe('f-vib');
+  const temp = safe('f-temp');
+  const ia   = safe('f-ia'), ib=safe('f-ib'), ic=safe('f-ic');
+  const oil  = safe('f-oil');
+  const rt   = safe('f-runtime');
+  const mnt  = safe('f-maint');
+
+  // Vibration KPI
+  if (vib !== null) {
+    document.getElementById('kpi-vib').textContent = vib.toFixed(2);
+    const { cls, label } = vibStatus(vib);
+    setKpiCard('kpi-vib', cls);
+    document.getElementById('kpi-vib-status').textContent = label;
+    document.getElementById('kpi-vib-status').className   = 'kpi-status ' + cls;
+  }
+
+  // Temperature KPI
+  if (temp !== null) {
+    document.getElementById('kpi-temp').textContent = temp.toFixed(1);
+    const { cls, label } = tempStatus(temp);
+    setKpiCard('kpi-temp', cls);
+    document.getElementById('kpi-temp-status').textContent = label;
+  }
+
+  // Current imbalance KPI
+  if (ia!==null && ib!==null && ic!==null) {
+    const avg = (ia+ib+ic)/3;
+    const imbal = avg>0 ? (Math.max(Math.abs(ia-avg),Math.abs(ib-avg),Math.abs(ic-avg))/avg*100) : 0;
+    document.getElementById('kpi-imbal').textContent = imbal.toFixed(2);
+    const { cls, label } = imbalStatus(imbal);
+    setKpiCard('kpi-imbal', cls);
+    document.getElementById('kpi-imbal-status').textContent = label;
+  }
+
+  // Oil KPI
+  if (oil !== null) {
+    document.getElementById('kpi-oil').textContent = (oil>0?'+':'')+oil.toFixed(1);
+    const { cls, label } = oilStatus(Math.abs(oil));
+    setKpiCard('kpi-oil', cls);
+    document.getElementById('kpi-oil-status').textContent = label;
+  }
+
+  if (rt  !== null) document.getElementById('kpi-runtime').textContent = rt.toLocaleString();
+  if (mnt !== null) document.getElementById('kpi-maint').textContent   = mnt;
+
+  renderGauges(vib, temp, oil);
+}
+
+function setKpiCard(kpiId, cls) {
+  const card = document.getElementById(kpiId).closest('.kpi-card');
+  card.className = 'kpi-card ' + cls;
+}
+
+function vibStatus(v)    { if(v>11.2)return{cls:'crit',label:'🔴 UNACCEPTABLE'}; if(v>4.5)return{cls:'alert',label:'🟠 UNSATISFACTORY'}; if(v>2.3)return{cls:'warn',label:'🟡 SATISFACTORY'}; return{cls:'good',label:'🟢 GOOD'}; }
+function tempStatus(t)   { if(t>80)return{cls:'crit',label:'🔴 CRITICAL'};       if(t>60)return{cls:'alert',label:'🟠 WARNING'};         if(t>40)return{cls:'warn',label:'🟡 CAUTION'};         return{cls:'good',label:'🟢 NORMAL'}; }
+function imbalStatus(i)  { if(i>2)return{cls:'crit',label:'🔴 CRITICAL'};        if(i>1)return{cls:'alert',label:'🟠 INVESTIGATE'};      return{cls:'good',label:'🟢 BALANCED'}; }
+function oilStatus(o)    { if(o>20)return{cls:'crit',label:'🔴 REPLACE NOW'};     if(o>10)return{cls:'warn',label:'🟡 MONITOR'};          return{cls:'good',label:'🟢 ACCEPTABLE'}; }
+
+function renderGauges(vib, temp, oil) {
+  const rows = document.getElementById('gaugeRows');
+  rows.innerHTML = '';
+
+  const gauges = [
+    { label:'Vibration RMS', val:vib,  max:15,   unit:'mm/s',
+      thresholds:[2.3,4.5,11.2], levels:['good','warn','alert','crit'] },
+    { label:'Bearing Temp Δ', val:temp, max:100, unit:'°C',
+      thresholds:[40,60,80],     levels:['good','warn','alert','crit'] },
+    { label:'|Oil Viscosity Δ|', val:oil!==null?Math.abs(oil):null, max:30, unit:'%',
+      thresholds:[10,20,25],     levels:['good','warn','crit','crit'] },
+  ];
+
+  gauges.forEach(g => {
+    if (g.val === null) return;
+    const pct = Math.min((g.val / g.max) * 100, 100);
+    let cls = 'good';
+    g.thresholds.forEach((t, i) => { if (g.val > t) cls = g.levels[i+1]; });
+
+    rows.innerHTML += `
+      <div class="gauge-row">
+        <div class="gauge-header">
+          <span>${g.label}</span>
+          <span><strong>${g.val.toFixed(2)}</strong> ${g.unit}</span>
+        </div>
+        <div class="gauge-bar-wrap">
+          <div class="gauge-bar ${cls}" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+  });
+}
+
+async function analyzeTelemetry() {
+  const tel = collectTelemetry();
+  if (!tel) { showToast('Please enter at least Asset ID and Asset Name', 'warn'); return; }
+
+  // Log to table
+  addTelemetryLogRow(tel);
+
+  // Switch to chat and send analysis request
+  switchTab('chat', document.getElementById('nav-chat'));
+  document.getElementById('tab-chat').classList.add('active');
+
+  const prompt =
+    `Please perform a comprehensive analysis of the following asset:\n` +
+    `Asset: ${tel.asset_id} — ${tel.asset_name}\n` +
+    (tel.vibration_rms !== null ? `Vibration RMS: ${tel.vibration_rms} mm/s\n` : '') +
+    (tel.bearing_temp  !== null ? `Bearing Temp Δ: ${tel.bearing_temp}°C\n`    : '') +
+    (tel.motor_current_a !== null ? `Motor Currents: A=${tel.motor_current_a}A, B=${tel.motor_current_b}A, C=${tel.motor_current_c}A\n` : '') +
+    (tel.oil_viscosity_deviation !== null ? `Oil Viscosity Δ: ${tel.oil_viscosity_deviation}%\n` : '') +
+    (tel.runtime_hours !== null ? `Runtime Hours: ${tel.runtime_hours}\n` : '') +
+    (tel.last_maintenance_days !== null ? `Days Since Maintenance: ${tel.last_maintenance_days}\n` : '') +
+    (tel.notes ? `Operator Notes: ${tel.notes}\n` : '') +
+    `\nProvide: Root Cause Analysis, Telemetry Summary table, and a Predictive Maintenance plan.`;
+
+  document.getElementById('chatInput').value = prompt;
+  autoResize(document.getElementById('chatInput'));
+  await sendMessage();
+}
+
+function addTelemetryLogRow(tel) {
+  telemetryLog.push(tel);
+  const tbody = document.getElementById('telemetryLogBody');
+  if (telemetryLog.length === 1) tbody.innerHTML = '';
+
+  const ia=tel.motor_current_a, ib=tel.motor_current_b, ic=tel.motor_current_c;
+  let imbalStr = '—';
+  if (ia!==null && ib!==null && ic!==null) {
+    const avg=(ia+ib+ic)/3;
+    const imbal=avg>0?(Math.max(Math.abs(ia-avg),Math.abs(ib-avg),Math.abs(ic-avg))/avg*100):0;
+    imbalStr=imbal.toFixed(2)+'%';
+  }
+
+  let overallCls='good';
+  const checks=[
+    tel.vibration_rms!==null && tel.vibration_rms>11.2,
+    tel.bearing_temp!==null  && tel.bearing_temp>80,
+  ];
+  const warns=[
+    tel.vibration_rms!==null && tel.vibration_rms>4.5,
+    tel.bearing_temp!==null  && tel.bearing_temp>60,
+  ];
+  if (checks.some(Boolean)) overallCls='crit';
+  else if (warns.some(Boolean)) overallCls='alert';
+
+  const statusLabels={good:'Normal',warn:'Caution',alert:'Warning',crit:'Critical'};
+  const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+  const tr = document.createElement('tr');
+  tr.innerHTML=`
+    <td>${now}</td>
+    <td>${tel.asset_id} – ${tel.asset_name}</td>
+    <td>${tel.vibration_rms!==null?tel.vibration_rms.toFixed(2)+' mm/s':'—'}</td>
+    <td>${tel.bearing_temp!==null?tel.bearing_temp.toFixed(1)+'°C':'—'}</td>
+    <td>${imbalStr}</td>
+    <td>${tel.oil_viscosity_deviation!==null?(tel.oil_viscosity_deviation>0?'+':'')+tel.oil_viscosity_deviation.toFixed(1)+'%':'—'}</td>
+    <td><span class="status-badge ${overallCls}">${statusLabels[overallCls]}</span></td>`;
+  tbody.prepend(tr);
+}
+
+function clearTelemetryForm() {
+  ['f-asset-id','f-asset-name','f-vib','f-temp','f-ia','f-ib','f-ic','f-oil','f-runtime','f-maint','f-notes']
+    .forEach(id => document.getElementById(id).value='');
+  liveUpdateKpi();
+}
+
+function loadDemoData() {
+  document.getElementById('f-asset-id').value   = 'PUMP-101';
+  document.getElementById('f-asset-name').value = 'Cooling Water Pump';
+  document.getElementById('f-vib').value         = '7.4';
+  document.getElementById('f-temp').value        = '67';
+  document.getElementById('f-ia').value          = '18.2';
+  document.getElementById('f-ib').value          = '18.8';
+  document.getElementById('f-ic').value          = '17.5';
+  document.getElementById('f-oil').value         = '14.2';
+  document.getElementById('f-runtime').value     = '12450';
+  document.getElementById('f-maint').value       = '89';
+  document.getElementById('f-notes').value       = 'High-frequency noise from coupling end since last shift';
+  liveUpdateKpi();
+  showToast('Demo telemetry loaded for PUMP-101', 'info');
+}
+
+/* ─── LOTO overlay ──────────────────────────────────── */
+function triggerLoto(replyText) {
+  lotoText = replyText;
+  const overlay = document.getElementById('loto-overlay');
+  const body    = document.getElementById('lotoBody');
+
+  // Extract any custom mandate text from the reply
+  const lines = replyText.split('\n')
+    .filter(l => l.toLowerCase().includes('loto') ||
+                 l.toLowerCase().includes('lockout') ||
+                 l.toLowerCase().includes('tagout') ||
+                 l.toLowerCase().includes('shutdown') ||
+                 l.toLowerCase().includes('isolat') ||
+                 l.toLowerCase().includes('critical safety'))
+    .slice(0, 6);
+
+  if (lines.length > 0) {
+    body.innerHTML =
+      '<p><strong>MechMind AI has detected a critical safety condition:</strong></p>' +
+      lines.map(l => `<p>• ${escapeHtml(l.trim())}</p>`).join('') +
+      '<p style="margin-top:10px"><strong>All personnel must clear the area and apply LOTO before proceeding.</strong></p>';
+  }
+
+  overlay.classList.add('active');
+  overlay.focus();
+
+  // Vibrate on mobile if supported
+  if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]);
+}
+
+function dismissLoto() {
+  document.getElementById('loto-overlay').classList.remove('active');
+  showToast('LOTO acknowledgement recorded. Proceed safely.', 'warn');
+}
+
+function copyLotoText() {
+  navigator.clipboard.writeText(lotoText)
+    .then(()  => showToast('LOTO mandate text copied to clipboard', 'success'))
+    .catch(()  => showToast('Clipboard copy failed — screenshot the screen', 'error'));
+}
+
+/* ─── PDF Export ───────────────────────────────────── */
+function exportPdf() {
+  const msgs = document.getElementById('chatMessages');
+  const hasChat = msgs && msgs.querySelector('.msg');
+  if (!hasChat) {
+    showToast('No chat messages to export yet — start a conversation first', 'warn');
+    return;
+  }
+
+  // Inject a print-only report header if not already present
+  let header = document.getElementById('printReportHeader');
+  if (!header) {
+    header = document.createElement('div');
+    header.id = 'printReportHeader';
+    header.className = 'print-header';
+    header.innerHTML =
+      '<h1 style="font-size:18pt;margin-bottom:4pt">MechMind — Industrial Reliability Copilot</h1>' +
+      '<p style="font-size:10pt;color:#555">Report generated: ' + new Date().toLocaleString() +
+      ' &nbsp;|&nbsp; Session: ' + SESSION_ID.slice(0,8) + '…</p>' +
+      '<hr style="margin:8pt 0 12pt"/>';
+    document.body.insertBefore(header, document.body.firstChild);
+  }
+
+  window.print();
+}
+
+/* ─── Toast notifications ───────────────────────────── */
+function showToast(message, type = 'info', duration = 4000) {
+  const area  = document.getElementById('toast-area');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${message}</span><button class="toast-dismiss" onclick="this.parentElement.remove()">×</button>`;
+  area.appendChild(toast);
+  setTimeout(() => toast.remove(), duration);
+}
+
+/* ─── Kick off ──────────────────────────────────────── */
+init();
+</script>
+</body>
+</html>
