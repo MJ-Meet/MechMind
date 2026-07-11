@@ -2,10 +2,13 @@
 
 > Built with **Python FastAPI** · **IBM watsonx.ai (Granite-8b)** · **Modern Slate-Dark UI**
 
-[![GitHub](https://img.shields.io/badge/GitHub-Mech--Mind--Agent-blue?logo=github)](https://github.com/MJ-Meet/Mech-Mind-Agent)
+[![GitHub](https://img.shields.io/badge/GitHub-MechMind-blue?logo=github)](https://github.com/MJ-Meet/MechMind)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue?logo=python)](https://python.org)
 [![IBM watsonx.ai](https://img.shields.io/badge/IBM-watsonx.ai-blue?logo=ibm)](https://www.ibm.com/products/watsonx-ai)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110-green?logo=fastapi)](https://fastapi.tiangolo.com)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?logo=vercel)](https://mech-mind-agent.vercel.app/)
+
+> 🚀 **Live Demo**: [https://mech-mind-agent.vercel.app/](https://mech-mind-agent.vercel.app/)
 
 ---
 
